@@ -1,0 +1,12 @@
+{
+  "name": "claudecode-web-client-tests",
+  "private": true,
+  "description": "Tests for rootfs/usr/share/ttyd/mobile.js against the xterm.js version ttyd's web client ships (its yarn.lock pins 5.5.0)",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@xterm/xterm": "5.5.0",
+    "jsdom": "24.1.3"
+  }
+}

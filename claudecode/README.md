@@ -23,6 +23,7 @@ claude "Why isn't my motion sensor automation working?"
 - **hass-mcp Integration**: Direct control of HA entities and services
 - **Session Persistence**: Optional tmux integration to preserve sessions across page refreshes
 - **Customizable Theme**: Choose between dark and light terminal themes
+- **Phone and Tablet Friendly**: Touch scrolling, a key bar (Esc, Tab, arrows, Ctrl+C), an optional text field with autocorrect, and Copy
 - **Multi-Architecture**: Supports amd64, aarch64, armv7, armhf, and i386
 - **Secure Authentication**: Claude Code handles its own authentication securely
 
@@ -254,6 +255,7 @@ If you're new to tmux:
 | `Ctrl+b d` | Detach from session (keeps it running) |
 | `Ctrl+b [` | Enter scroll/copy mode (use arrow keys) |
 | Mouse wheel | Scroll up/down (auto-enters copy mode) |
+| One-finger swipe (phone/tablet) | Scroll up/down (auto-enters copy mode), with momentum after a flick |
 | `q` | Exit scroll/copy mode |
 
 ### Customizing tmux
@@ -293,6 +295,20 @@ Then authenticate in the browser, copy the auth code, and paste it back with `Sh
 
 If you would rather have the URL as plain text — to open it on another machine, or if your browser blocks the click — run `claude-login-url` in a second tmux window (`Ctrl+b c`). It reassembles the full URL from the scrollback even when wrapped and writes it to `/homeassistant/claude-login-url.txt` (mode 600). Delete that file when you are done: it lives in your config directory, which is included in HA backups. The helper needs `session_persistence: true`; without tmux, native browser copy works directly.
 
+### On a Phone or Tablet
+
+In the Home Assistant iOS/Android app (or any touch-only browser):
+
+| Action | How to do it |
+|--------|--------------|
+| **Scroll** | Swipe with one finger; flick for momentum, tap to stop |
+| **Type** | Tap the terminal and type, as on a desktop |
+| **Esc, Tab, Shift+Tab, arrows, Ctrl+C, Enter** | The key bar under the terminal |
+| **Autocorrect, dictation, paste** | `⌨` opens a text field where they work; `Send` types the text into the terminal and presses Enter |
+| **Copy** | `Copy` shows the text on screen in a panel: select it, or `Copy all`. Scroll to what you want first |
+
+The key bar only appears on touch-only devices. `⌨` is remembered per device: while the text field is open, a tap on the terminal opens or closes its keyboard.
+
 ### Scrolling and Session Persistence Trade-offs
 
 **With tmux (`session_persistence: true`):**
@@ -300,6 +316,7 @@ If you would rather have the URL as plain text — to open it on another machine
 - ✅ Can detach and reattach to running sessions
 - ✅ Long-running Claude tasks continue in background
 - ✅ Mouse wheel scrolling works (enters copy mode automatically)
+- ✅ Touch scrolling on phones and tablets (one-finger swipe, e.g. in the Home Assistant iOS/Android app)
 - ✅ 20,000 line scrollback buffer
 - ✅ Copy-mode copies and `claude`'s "press `c` to copy" go straight to your clipboard (HTTPS/localhost only)
 - ✅ OSC 8 hyperlinks (e.g. the `/login` URL) open complete with one click

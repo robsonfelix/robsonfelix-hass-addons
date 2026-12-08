@@ -31,6 +31,17 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     COREPACK_INTEGRITY_KEYS=0
 RUN npm install -g corepack@0.35.0 && corepack enable && \
     yarn install --immutable && yarn run inline
+# Phone and tablet support (touch scrolling, compose bar, copy; see the
+# script's header), appended to the inlined client as one more <script>.
+COPY rootfs/usr/share/ttyd/mobile.js /ttyd/mobile.js
+RUN node -e ' \
+      const fs = require("fs"), f = "dist/inline.html"; \
+      const html = fs.readFileSync(f, "utf8"); \
+      const js = fs.readFileSync("/ttyd/mobile.js", "utf8"); \
+      const i = html.lastIndexOf("</body>"); \
+      if (i < 0 || /<\/script/i.test(js)) process.exit(1); \
+      fs.writeFileSync(f, html.slice(0, i) + "<script>" + js + "</script>" + html.slice(i)); \
+    '
 
 FROM ${BUILD_FROM}
 
