@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- **Touch scrolling did not work on phones and tablets** (e.g. the Home
+  Assistant iOS app): a swipe never scrolled the terminal, so on a phone there
+  was no way to see earlier output. xterm.js 5.5 ignores touch input entirely
+  while the running program has mouse tracking on (its `touchstart`/`touchmove`
+  handlers return early when `areMouseEventsActive`), and that is always the
+  case here: tmux runs with `mouse on`, and Claude Code enables mouse tracking
+  itself, so `session_persistence: false` did not help either while `claude`
+  was running. On a desktop the wheel still worked because wheel events are
+  forwarded to the program; a swipe produces none. A script appended to the
+  web client (`rootfs/usr/share/ttyd/mobile.js`, see *Added*) now turns
+  one-finger vertical swipes into the wheel events xterm.js already forwards:
+  one notch per row of finger travel, a momentum glide after a flick, a tap
+  stops the glide. It stays out of the way when mouse tracking is off
+  (xterm.js then scrolls its own viewport on touch)
+- **A fast swipe reloaded the Home Assistant app instead of scrolling.** iOS
+  hands a gesture to the page - and the app's pull-to-refresh - on the first
+  `touchmove` that is not cancelled, so the first few pixels of a quick swipe
+  were enough to trigger it. Every move on the terminal is now claimed from the
+  first one, and the terminal carries `touch-action: none` (plus
+  `overscroll-behavior: none` on the page)
 - An add-on update could ship a **stale Claude Code**. Nothing in the
   `install-claude.sh` layer changed on a version-only bump, and with
   `.dockerignore` the build context did not change either, so the layer cache
@@ -26,6 +46,36 @@ All notable changes to this project will be documented in this file.
   seconds. Reported by @epicfailing in #54
 
 ### Added
+- **Key bar for phones and tablets.** On touch-only devices
+  (`(hover: none) and (pointer: coarse)`) a bar under the terminal adds the
+  keys a phone keyboard lacks: `Esc`, `Tab`, `Shift+Tab`, arrows (application
+  cursor mode aware), `Ctrl+C` and `Enter`. Typing still goes straight into
+  the terminal, as before; the buttons never take focus, so the keyboard stays
+  open. The bar follows `terminal_theme`, and the terminal is refitted (tmux
+  resized) to make room for it. Desktop browsers get no bar
+- **Optional text field with autocorrect** (`⌨` on the key bar). xterm.js
+  reads keys from a hidden textarea with autocorrect off, so autocorrect,
+  predictive text, dictation and long-press paste do not work when typing
+  into the terminal. The text field is a native textarea where they all do;
+  `Send` (or Return) types its text into the terminal and presses Enter.
+  Multi-line text goes as one bracketed paste, so its newlines do not submit
+  it line by line. If the terminal was scrolled up, it first scrolls back to
+  the bottom, so the text does not land in tmux copy mode as copy-mode
+  commands. While the field is open a tap on the terminal opens or closes its
+  keyboard; the choice is remembered per device (`localStorage`)
+- **Copy on phones and tablets** (`Copy` on the key bar). Selecting text on
+  the terminal is impossible while mouse tracking is on, so `Copy` opens the
+  text on screen (soft-wrapped rows joined) in a panel with native selection
+  and a `Copy all` button (clipboard API, with an `execCommand` fallback for
+  plain HTTP)
+- Tests for the above: `tests/js/` runs `mobile.js` next to the real xterm.js
+  5.5.0 (the version ttyd's `yarn.lock` pins) in jsdom with `node --test` -
+  scrolling with SGR mouse tracking on and off, pull-to-refresh suppression,
+  glides, keys, Send, bracketed paste, taps, Copy, and that desktop wheel and
+  keyboard input are unchanged. `test_mobile_web_client.py` runs them from
+  `make test` and runs the Dockerfile's own injection step against a stand-in
+  `inline.html`. `make deps` installs the JS packages with `npm ci` (lockfile
+  pinned); without npm the JS tests are skipped locally and fail in CI
 - A test-suite (`make test`, `.github/workflows/tests.yml`): `claude-login-url`
   against a real tmux, `stdin-runner.sh` through a pipe with a fake `claude` and
   a fake Supervisor, `bash -n` on every shell script, and the Dockerfile's CMD
