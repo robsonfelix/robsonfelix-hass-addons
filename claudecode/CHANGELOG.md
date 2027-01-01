@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- Swiping did not scroll the terminal on phones and tablets: xterm.js ignores
+  touch while mouse reporting is on, which it always is under tmux with
+  `mouse on`. A one-finger vertical swipe is now turned into mouse wheel events
 - An add-on update could ship a **stale Claude Code**. Nothing in the
   `install-claude.sh` layer changed on a version-only bump, and with
   `.dockerignore` the build context did not change either, so the layer cache

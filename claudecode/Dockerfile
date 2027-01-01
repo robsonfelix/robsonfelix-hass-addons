@@ -31,6 +31,14 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     COREPACK_INTEGRITY_KEYS=0
 RUN npm install -g corepack@0.35.0 && corepack enable && \
     yarn install --immutable && yarn run inline
+# Inline the swipe-to-scroll handler (see the file for why it is needed). Fails
+# the build if the page is not the shape we expect.
+COPY rootfs/usr/share/ttyd/touch-scroll.js /tmp/touch-scroll.js
+RUN node -e 'const fs = require("fs"), page = "dist/inline.html"; \
+    const parts = fs.readFileSync(page, "utf8").split("</body>"); \
+    if (parts.length !== 2) throw new Error("expected exactly one </body> in " + page); \
+    const js = fs.readFileSync("/tmp/touch-scroll.js", "utf8"); \
+    fs.writeFileSync(page, parts.join("<script>" + js + "</script></body>"))'
 
 FROM ${BUILD_FROM}
 
