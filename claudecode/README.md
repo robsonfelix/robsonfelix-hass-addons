@@ -253,7 +253,7 @@ If you're new to tmux:
 |-----|--------|
 | `Ctrl+b d` | Detach from session (keeps it running) |
 | `Ctrl+b [` | Enter scroll/copy mode (use arrow keys) |
-| Mouse wheel | Scroll up/down (auto-enters copy mode) |
+| Mouse wheel, or swipe on a touch screen | Scroll up/down (auto-enters copy mode; scroll back to the bottom to type again) |
 | `q` | Exit scroll/copy mode |
 
 ### Customizing tmux
